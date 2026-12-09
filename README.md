@@ -1,20 +1,5 @@
 # neoc-vnd-bollard
 
-[![Live CI status](https://github.com/flying-dice/neoc-vnd-bollard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/flying-dice/neoc-vnd-bollard/actions/workflows/ci.yml)
-
-<a href="https://github.com/flying-dice/neoc-vnd-bollard/actions/workflows/ci.yml">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flying-dice/neoc-vnd-bollard/metrics/dashboard.dark.svg">
-    <img alt="CI metrics dashboard for neoc-vnd-bollard: feature coverage, unit coverage and benchmark timings from the hosted CI artifacts. Click for the CI runs." src="https://raw.githubusercontent.com/flying-dice/neoc-vnd-bollard/metrics/dashboard.light.svg" width="420">
-  </picture>
-</a>
-
-The CI badge is live. The dashboard is read from a dedicated `metrics` branch and is meant to show the figures of this
-repository's own hosted CI artifacts (feature coverage, unit coverage, benchmark timings), rendered by the pinned
-metrics reporter. The shared native-module CI workflow updates it after each push or manual run on `main`; a measurement
-that CI could not collect is shown as unavailable. This README states no coverage percentage and no benchmark result:
-read them from the dashboard and from the CI runs, which are the evidence.
-
 `bollard` is the Docker Engine API as a native [NeoC](https://github.com/flying-dice/neoc) module: a Rust crate over the
 [bollard](https://crates.io/crates/bollard) crate with a Luau API, built as a shared library (`neoc-bollard.so`, `.dylib` on
 macOS) that `neoc` loads with `require("@bollard")`. It is the former `vnd:bollard` client, ported from `_legacy/` with
@@ -23,7 +8,7 @@ the same calls, options, Docker-shaped tables, streams and typed errors. Its dec
 
 ## Get the library
 
-Built against **NeoC v0.3.2**. A module is required through a `.luaurc` alias and granted by its library's name
+Built against **NeoC v0.3.3**. A module is required through a `.luaurc` alias and granted by its library's name
 (`--allow bollard`, never the alias). Each `v<version>` tag publishes one archive per machine through `release.yml`, with
 a `.sha256` next to it. `Cargo.toml` says `0.1.0`; **no `v0.1.0` tag or GitHub release existed when this was written**, so
 the download below does not work until it is tagged.
@@ -52,7 +37,7 @@ Nothing is unpacked unless both downloads succeed and `shasum` prints `OK`. Then
 
 The bare-name lookup (`require("bollard")` with `LUA_CPATH`) still works in v0.3.2 but is deprecated and retired after it.
 Don't commit `native/`. Native modules aren't supported on Windows. See
-[NeoC's native-modules guide for v0.3.2](https://github.com/flying-dice/neoc/blob/v0.3.2/_docs/native-modules/neoc.md).
+[NeoC's native-modules guide for v0.3.3](https://github.com/flying-dice/neoc/blob/v0.3.3/_docs/native-modules/neoc.md).
 
 **What the grant means.** Whoever can use a Docker socket can run a container that mounts the host's root: it is root on
 the host. A native library also has the process's full power. A script holding `bollard` is therefore trusted with the
@@ -190,7 +175,7 @@ Every check runs in the neoc module kit, the image of the NeoC version this modu
 root. It builds what it tests and writes reports to `bench/out/`:
 
 ```sh
-kit() { docker run --rm -v "$PWD:/work" -v neoc-kit-cache:/cache ghcr.io/flying-dice/neoc-module-kit:0.3.2 "$@"; }
+kit() { docker run --rm -v "$PWD:/work" -v neoc-kit-cache:/cache ghcr.io/flying-dice/neoc-module-kit:0.3.3 "$@"; }
 kit doctor --strict             # the pins and the DRY rules, as CI checks them; builds nothing
 kit spec                        # bench against the lute-net reference, then every feature against the built library
 kit spec --coverage --no-bench  # feature coverage, through the features alone
@@ -201,7 +186,7 @@ kit profile <bench> --side neoc --save-baseline before   # per-function cost in 
 ```
 
 `NEOC_REGENERATE=1 cargo test --no-default-features --lib` rewrites the declarations after an API change. CI
-(`.github/workflows/ci.yml`, NeoC's `native-module-ci.yml@v0.3.2`) runs the kit's checks on Linux amd64 and arm64 and the
+(`.github/workflows/ci.yml`, NeoC's `native-module-ci.yml@v0.3.3`) runs the kit's checks on Linux amd64 and arm64 and the
 spec on macOS; `release.yml` packages the four targets on a `v<version>` tag.
 
 Two agent skills come with the repository (`git clone --recurse-submodules`, or `git submodule update --init`), linked
@@ -210,8 +195,8 @@ for Claude Code from `.claude/skills/`: [neoc-module-dev](.agents/skills/neoc-mo
 
 ## NeoC version
 
-Built against NeoC v0.3.2, pinned together in `Cargo.toml` (`neoc-module`, `neoc-module-spec`, `tag = "v0.3.2"`),
-`ci.yml`, `release.yml` and the kit image `:0.3.2`. To move to a newer NeoC, change all of them together and run
+Built against NeoC v0.3.3, pinned together in `Cargo.toml` (`neoc-module`, `neoc-module-spec`, `tag = "v0.3.3"`),
+`ci.yml`, `release.yml` and the kit image `:0.3.3`. To move to a newer NeoC, change all of them together and run
 `cargo update -p neoc-module -p neoc-module-spec`.
 
 ## Licence
