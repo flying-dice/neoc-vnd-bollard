@@ -1,0 +1,69 @@
+[package]
+name = "neoc-bollard"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+description = "bollard: the Docker Engine API as a native neoc module, over the bollard crate (the vnd:bollard client)"
+publish = false
+
+[lib]
+# The library, its luaopen_bollard entry and require("@bollard") share this name. (The bollard crate it wraps is the
+# dependency `docker` below, so that the two never share a name where this crate's own tests and benches use both.)
+name = "bollard"
+crate-type = ["cdylib", "rlib"]   # rlib: the unit tests and benches link it
+
+[features]
+# On for the shipped library, which takes Luau from the neoc that loads it. Off for the unit tests and benches,
+# which embed Luau (the module kit runs them with --no-default-features).
+default = ["module"]
+module = ["neoc-module/module"]
+
+[dependencies]
+# One pin for NeoC: neoc-module brings mlua and mlua-ir at NeoC's versions.
+neoc-module = { git = "https://github.com/flying-dice/neoc", tag = "v0.3.0", features = ["serde"] }
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+# The Docker Engine API client, as the linked `vnd:bollard` used it. `ssl` is rustls over `ring`; `time` makes its dates
+# `time::OffsetDateTime`, which `time` writes back as RFC 3339; `buildkit_providerless` keeps bollard's build types
+# (`BuildInfo.aux`) the same whether or not another crate in a build turns it on. `build_image` uses the classic builder.
+docker = { package = "bollard", version = "0.20", features = ["ssl", "time", "buildkit_providerless"] }
+time = { version = "0.3", default-features = false, features = ["formatting"] }
+futures = { version = "0.3", default-features = false, features = ["std"] }
+# The module runs every call on a runtime of its own: a native module has no mlua `async` (module mode refuses it) and
+# links its own tokio, so neoc's is not there to use.
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "io-util"] }
+
+[dev-dependencies]
+# The shared spec (World, steps, standard features) at the same NeoC version; it also turns on neoc_module::testing.
+neoc-module-spec = { git = "https://github.com/flying-dice/neoc", tag = "v0.3.0" }
+cucumber = "0.23"
+gungraun = "=0.20.1"
+serde_json = "1"
+# The fake Docker daemon the unit tests and the spec run against, in process (tests/support/daemon.rs): hyper's server
+# on loopback, in Docker's own wire shapes.
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"
+parking_lot = "0.13"
+url = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time", "net", "io-util"] }
+
+# The executable spec: features/*.feature against the built library, run by the neoc module kit.
+[[test]]
+name = "spec"
+harness = false
+
+# Unit benches: instruction counts of the module's calls, run by the neoc module kit (gungraun).
+[[bench]]
+name = "units"
+harness = false
+
+# The shipped library is built for speed: one codegen unit and thin LTO.
+[profile.release]
+codegen-units = 1
+lto = "thin"
+
+# A crate of its own, never a member of an enclosing workspace.
+[workspace]
