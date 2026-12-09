@@ -21,7 +21,7 @@ module = ["neoc-module/module"]
 
 [dependencies]
 # One pin for NeoC: neoc-module brings mlua and mlua-ir at NeoC's versions.
-neoc-module = { git = "https://github.com/flying-dice/neoc", tag = "v0.3.1", features = ["serde"] }
+neoc-module = { git = "https://github.com/flying-dice/neoc", tag = "v0.3.2", features = ["serde"] }
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 # The Docker Engine API client, as the linked `vnd:bollard` used it. `ssl` is rustls over `ring`; `time` makes its dates
@@ -36,7 +36,7 @@ tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "io-util
 
 [dev-dependencies]
 # The shared spec (World, steps, standard features) at the same NeoC version; it also turns on neoc_module::testing.
-neoc-module-spec = { git = "https://github.com/flying-dice/neoc", tag = "v0.3.1" }
+neoc-module-spec = { git = "https://github.com/flying-dice/neoc", tag = "v0.3.2" }
 cucumber = "0.23"
 gungraun = "=0.20.1"
 serde_json = "1"
